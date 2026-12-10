@@ -619,14 +619,19 @@ export function parseQuery(search: string): LocationQueryObject {
     const key = eqPos < 0 ? queryItem : queryItem.slice(0, eqPos)
     const value = eqPos < 0 ? null : queryItem.slice(eqPos + 1)
 
-    if (key in result) {
+    if (rawHasOwnProperty.call(result, key)) {
       let currentValue = result[key]
       if (!isArray(currentValue)) {
         currentValue = result[key] = [currentValue]
       }
       currentValue.push(value)
     } else {
-      result[key] = value
+      rawDefineProperty(result, key, {
+        value,
+        writable: true,
+        enumerable: true,
+        configurable: true,
+      })
     }
   }
 
