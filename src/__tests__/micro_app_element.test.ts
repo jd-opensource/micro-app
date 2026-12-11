@@ -6,6 +6,7 @@ import {
   jestConsoleError,
 } from './common/initial'
 import CreateApp, { appInstanceMap } from '../create_app'
+import IframeSandbox from '../sandbox/iframe'
 import microApp from '..'
 import { defer } from '../libs/utils'
 
@@ -430,6 +431,34 @@ describe('micro_app_element', () => {
     appCon.removeChild(microAppElement22)
     microAppElement22.setAttribute('shadowDom', 'true')
     appCon.appendChild(microAppElement22)
+  })
+
+  test('refreshes the iframe sandbox container before restoring keep-alive effects', () => {
+    const originalContainer = document.createElement('div')
+    const cachedContainer = document.createElement('div')
+    const restoredContainer = document.createElement('div')
+    const body = document.createElement('micro-app-body')
+    cachedContainer.appendChild(body)
+
+    const options = { container: originalContainer }
+    const rebuildEffectSnapshot = jest.fn(() => {
+      expect(options.container).toBe(restoredContainer)
+    })
+    const sandbox = Object.assign(Object.create(IframeSandbox.prototype), {
+      options,
+      rebuildEffectSnapshot,
+      microAppWindow: new EventTarget(),
+    })
+    const app: CreateApp = Object.assign(Object.create(CreateApp.prototype), {
+      name: 'test-iframe-keep-alive',
+      container: cachedContainer,
+      sandBox: sandbox,
+    })
+
+    app.showKeepAliveApp(restoredContainer)
+
+    expect(rebuildEffectSnapshot).toHaveBeenCalledTimes(1)
+    expect(restoredContainer.querySelector('micro-app-body')).toBe(body)
   })
 
   // test keep-alive 场景2: 二次渲染时，url冲突，卸载旧应用，重新渲染
