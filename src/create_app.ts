@@ -658,6 +658,9 @@ export default class CreateApp implements AppInterface {
      */
     const oldContainer = this.container
     this.container = container
+    if (this.sandBox instanceof IframeSandbox) {
+      this.sandBox.options.container = container
+    }
     this.sandBox?.rebuildEffectSnapshot()
 
     // dispatch beforeShow event to micro-app
