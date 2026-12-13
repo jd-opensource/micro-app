@@ -17,6 +17,7 @@ import {
   getMicroRouterInfoState,
   isEffectiveApp,
   isRouterModeCustom,
+  isRouterModeNative,
 } from './core'
 import {
   updateMicroLocation,
@@ -68,6 +69,8 @@ export function addHistoryListener (appName: string): CallableFunction {
        *  2、multiple child apps may has problems
        */
       if (
+        // Native apps also follow history entries created by the base router.
+        isRouterModeNative(appName) ||
         !isRouterModeCustom(appName) ||
         !globalEnv.rawWindow.history.state ||
         getMicroRouterInfoState(appName)
